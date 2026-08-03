@@ -2,7 +2,7 @@
 
 A desktop application built with **Python** and **PySide6** that searches [Konachan](https://konachan.com) by tag, rating, and sort order, previews results in a masonry grid, and sets any image as your Windows desktop wallpaper, all wrapped in a modern translucent interface powered by the **Mica backdrop effect** via `winmica`.
 
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
