@@ -9,14 +9,17 @@ class WallpaperManager(QObject):
     images_ready = Signal(list)
     finished = Signal(bool, str)
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialize the WallpaperManager."""
+
         super().__init__()
 
         self.network = QNetworkAccessManager(self)
         self.folder = Path.home() / "Pictures" / "KonachanWallpapers"
         self.folder.mkdir(parents=True, exist_ok=True)
 
-    def fetch_wallpapers(self, tag, order, rating, limit):
+    def fetch_wallpapers(self, tag: str, order: str, rating: str, limit: int) -> None:
+        """Fetch wallpaper from Konachan and download previews."""
 
         self.start = time.perf_counter()
         url = QUrl("https://konachan.com/post.json")
@@ -28,7 +31,9 @@ class WallpaperManager(QObject):
         reply = self.network.get(QNetworkRequest(url))
         reply.finished.connect(lambda r=reply: self._image_info(r))
 
-    def _image_info(self, reply: QNetworkReply): 
+    def _image_info(self, reply: QNetworkReply) -> None: 
+        """Process the API response."""
+
         if reply.error() != QNetworkReply.NetworkError.NoError:
             self.finished.emit(False, "Network error") 
             reply.deleteLater()
@@ -78,7 +83,8 @@ class WallpaperManager(QObject):
 
         reply.deleteLater()
 
-    def _download_finished(self, reply: QNetworkReply, post):
+    def _download_finished(self, reply: QNetworkReply, post: dict[str, any]) -> None:
+        """Stores downloaded image data."""
 
         if reply.error() == QNetworkReply.NetworkError.NoError:
             self.pending_images.append({
@@ -98,7 +104,8 @@ class WallpaperManager(QObject):
 
         reply.deleteLater()
 
-    def set_wallpaper(self, url):
+    def set_wallpaper(self, url: str) -> None:
+        """"Download an image from url."""
 
         self.start = time.perf_counter()
         request = QNetworkRequest(QUrl(url))
@@ -108,7 +115,8 @@ class WallpaperManager(QObject):
         reply.finished.connect(lambda r=reply: self._save_wallpaper(r))
 
 
-    def _save_wallpaper(self, reply: QNetworkReply):
+    def _save_wallpaper(self, reply: QNetworkReply) -> None:
+        """Set the downloaded image as wallpaper."""
 
         if reply.error() != QNetworkReply.NetworkError.NoError:
             self.finished.emit(False, "Download failed")

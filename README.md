@@ -1,6 +1,6 @@
 # Konachan Wallpaper Changer
 
-A desktop application built with **Python** and **PySide6** that searches [Konachan](https://konachan.com) by tag, rating, and sort order, previews results in a masonry grid, and sets any image as your Windows desktop wallpaper - all wrapped in a modern translucent interface powered by the **Mica backdrop effect** via `winmica`.
+A desktop application built with **Python** and **PySide6** that searches [Konachan](https://konachan.com) by tag, rating, and sort order, previews results in a masonry grid, and sets any image as your Windows desktop wallpaper, all wrapped in a modern translucent interface powered by the **Mica backdrop effect** via `winmica`.
 
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
@@ -26,10 +26,10 @@ A desktop application built with **Python** and **PySide6** that searches [Konac
   - `safe`
   - `questionable`
   - `explicit`
-- **Adjustable result limit** (1–100 images per search)
+- **Adjustable result limit** (1-100 images per search)
 - **Async, non-blocking network requests** via `QNetworkAccessManager`
 - **3-column masonry-style thumbnail grid** for previewing results
-- **One-click wallpaper setting** - click a thumbnail to download the full-resolution image and apply it as your desktop background
+- **One-click wallpaper setting**: click a thumbnail to download the full-resolution image and apply it as your desktop background
 - **Windows Mica transparency effect** for a native, modern look
 - **Custom application icon** support
 - **Optional Qt stylesheet (`.qss`) customization**

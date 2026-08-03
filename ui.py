@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt
 from wallpaper import WallpaperManager
 from winmica import BackdropType, EnableMica, is_mica_supported
 
-ORDERS = [
+ORDERS: list[str] = [
     "id_desc",
     "id",
     "score",
@@ -28,7 +28,7 @@ ORDERS = [
     "vote"
 ] # new danbooru system:"rank","rank_1h","rank_3h","rank_6h","rank_12h","rank_24h","rank_4h","favcount","favcount_asc","filesize","filesize_asc",
 
-RATINGS = [
+RATINGS: list[str] = [
     "safe",
     "questionable",
     "explicit"
@@ -36,7 +36,9 @@ RATINGS = [
         
 
 class WallpaperUI(QMainWindow):
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialize the WallpaperUI."""
+
         super().__init__()
 
         # Required for Mica Transparency on Windows
@@ -100,7 +102,9 @@ class WallpaperUI(QMainWindow):
         layout.addWidget(self.status)
         layout.addWidget(self.image_scroll)
 
-    def change(self):
+    def change(self) -> None:
+        """Fetch wallpapers using the UI settings."""
+
         tag = self.tag_input.text()
         order = self.order_selection.currentText()
         rating = self.rating_selection.currentText()
@@ -110,7 +114,9 @@ class WallpaperUI(QMainWindow):
 
         self.manager.fetch_wallpapers(tag, order, rating, limit)
 
-    def on_finished(self, success, message):
+    def on_finished(self, success: bool, message: str) -> None:
+        """Update the status label."""
+
         self.button.setEnabled(True)
         if success:
             self.status.setStyleSheet("color: green;")
@@ -118,7 +124,9 @@ class WallpaperUI(QMainWindow):
             self.status.setStyleSheet("color: red;")
         self.status.setText(message)
 
-    def show_images(self, images):
+    def show_images(self, images: list[dict[str, any]]) -> None:
+        """Display previews in the UI."""
+
         self.button.setEnabled(True)
 
 
@@ -128,7 +136,7 @@ class WallpaperUI(QMainWindow):
                 if item.widget():
                     item.widget().deleteLater()
 
-        column_heights = [0,0,0]
+        column_heights: list[int] = [0,0,0]
 
         for image in images:
             label = QLabel()
@@ -149,5 +157,7 @@ class WallpaperUI(QMainWindow):
         for col in self.columns:
             col.addStretch()
 
-    def select_image(self, image):
+    def select_image(self, image: dict[str, any]) -> None:
+        """Set the selected image as the wallpaper."""
+
         self.manager.set_wallpaper(image["url"])
