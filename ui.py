@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout
 )
 from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QTimer, Qt
 from wallpaper import WallpaperManager
 from winmica import BackdropType, EnableMica, is_mica_supported
 
@@ -36,6 +36,9 @@ RATINGS: list[str] = [
         
 
 class WallpaperUI(QMainWindow):
+    IMAGE_WIDTH = 250
+    COLUMN_SPACING = 10
+
     def __init__(self) -> None:
         """Initialize the WallpaperUI."""
 
@@ -84,12 +87,8 @@ class WallpaperUI(QMainWindow):
 
         self.container = QWidget()
         self.image_layout = QHBoxLayout(self.container)
-        self.columns = []
-        for _ in range(3):
-            col = QVBoxLayout()
-            self.image_layout.addLayout(col)
-            self.columns.append(col)
-            col.geometry
+        self.image_layout.setContentsMargins(0, 0, 0, 0)
+        self.image_layout.setSpacing(self.COLUMN_SPACING)
 
         self.image_scroll.setWidget(self.container)
         self.image_scroll.setWidgetResizable(True)
@@ -101,6 +100,15 @@ class WallpaperUI(QMainWindow):
         layout.addWidget(self.button)
         layout.addWidget(self.status)
         layout.addWidget(self.image_scroll)
+
+        self.columns = []
+        self.images = []
+
+        self.update_columns()
+
+        self.resize_timer = QTimer(self)
+        self.resize_timer.setSingleShot(True)
+        self.resize_timer.timeout.connect(self.update_columns)
 
     def change(self) -> None:
         """Fetch wallpapers using the UI settings."""
@@ -129,22 +137,70 @@ class WallpaperUI(QMainWindow):
 
         self.button.setEnabled(True)
 
+        self.images = images
 
+        self.rebuild_images()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.resize_timer.start(120)
+
+    def update_columns(self):
+        width = self.image_scroll.viewport().width() 
+
+        column_width = self.IMAGE_WIDTH + self.COLUMN_SPACING
+        column_count = max(1, width//(column_width-self.COLUMN_SPACING))
+
+        if column_count == len(self.columns):
+            if self.images:
+                self.rebuild_images()
+            return
+
+        self.create_columns(column_count)
+
+        if self.images:
+            self.rebuild_images()
+
+    def create_columns(self, count):
         for col in self.columns:
             while col.count():
                 item = col.takeAt(0)
                 if item.widget():
                     item.widget().deleteLater()
 
-        column_heights: list[int] = [0,0,0]
+        while self.image_layout.count():
+            item = self.image_layout.takeAt(0)
 
-        for image in images:
-            label = QLabel()
+            if item.layout():
+                item.layout().deleteLater()
 
+        self.columns.clear()
+
+        for _ in range(count):
+            col = QVBoxLayout()
+            col.setContentsMargins(0, 0, 0, 0)
+            col.setSpacing(self.COLUMN_SPACING)
+            self.image_layout.addLayout(col)
+            self.columns.append(col)
+
+    def rebuild_images(self):
+        for col in self.columns:
+            while col.count():
+                item = col.takeAt(0)
+                if item.widget():
+                    item.widget().deleteLater()
+    
+        total_spacing = self.COLUMN_SPACING * (len(self.columns)-1)
+        images_width = (self.image_scroll.viewport().width() - total_spacing) // len(self.columns)
+        column_heights = [0] * len(self.columns)
+
+        for image in self.images:
             pixmap = QPixmap()
             pixmap.loadFromData(image["data"])
 
-            scaled = pixmap.scaledToWidth(250,Qt.SmoothTransformation)
+            label = QLabel()
+
+            scaled = pixmap.scaledToWidth(images_width,Qt.SmoothTransformation)
 
             label.setPixmap(scaled)  
             label.mousePressEvent = lambda e, img=image: self.select_image(img)
@@ -156,6 +212,7 @@ class WallpaperUI(QMainWindow):
 
         for col in self.columns:
             col.addStretch()
+
 
     def select_image(self, image: dict[str, any]) -> None:
         """Set the selected image as the wallpaper."""
